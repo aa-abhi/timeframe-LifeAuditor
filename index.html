@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeFrame - Time Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-card: rgba(255,255,255,0.03);
+  --bg-card-hover: rgba(255,255,255,0.06);
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.08);
+  --text-primary: #f0ede6;
+  --text-secondary: rgba(240,237,230,0.5);
+  --text-dim: rgba(240,237,230,0.25);
+  --accent-cyan: #00f0ff;
+  --accent-violet: #8b5cf6;
+  --accent-rose: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-emerald: #10b981;
+  --accent-blue: #3b82f6;
+  --glow-cyan: 0 0 40px rgba(0,240,255,0.15);
+  --glow-violet: 0 0 40px rgba(139,92,246,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Ambient Background ─── */
+.ambient-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.ambient-bg .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.ambient-bg .orb:nth-child(1) {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,240,255,0.08), transparent 70%);
+  top: -200px; left: -100px;
+  animation-duration: 25s;
+}
+.ambient-bg .orb:nth-child(2) {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.07), transparent 70%);
+  bottom: -150px; right: -100px;
+  animation-duration: 30s; animation-delay: -5s;
+}
+.ambient-bg .orb:nth-child(3) {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(244,63,94,0.05), transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  animation-duration: 22s; animation-delay: -10s;
+}
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-40px) scale(1.1); }
+  66% { transform: translate(-20px,30px) scale(0.95); }
+}
+
+/* ─── Noise Overlay ─── */
+.noise {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+
+/* ─── Grid Lines BG ─── */
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  perspective: 800px;
+}
+
+/* ─── Layout ─── */
+.app-container {
+  position: relative; z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* ─── Login Screen ─── */
+.login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  perspective: 1000px;
+}
+.login-card {
+  background: var(--glass);
+  backdrop-filter: blur(40px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 60px 50px;
+  width: 440px;
+  text-align: center;
+  transform: rotateX(2deg) rotateY(-1deg);
+  box-shadow:
+    0 25px 80px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: cardEntrance 0.8s cubic-bezier(0.16,1,0.3,1) both;
+  position: relative;
+  overflow: hidden;
+}
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet), var(--accent-rose));
+  border-radius: 24px 24px 0 0;
+}
+@keyframes cardEntrance {
+  from { opacity: 0; transform: rotateX(8deg) rotateY(-3deg) translateY(40px) scale(0.95); }
+  to { opacity: 1; transform: rotateX(2deg) rotateY(-1deg) translateY(0) scale(1); }
+}
+.login-logo {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.login-sub {
+  color: var(--text-secondary);
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 40px;
+}
+.login-input-group {
+  position: relative;
+  margin-bottom: 24px;
+}
+.login-input-group label {
+  display: block;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.login-input-group input {
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s;
+}
+.login-input-group input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(0,240,255,0.1);
+  background: rgba(0,240,255,0.03);
+}
+.login-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 40px rgba(0,240,255,0.25);
+}
+.login-btn:active { transform: translateY(0); }
+
+/* ─── Dashboard ─── */
+.dashboard { display: none; animation: fadeSlideUp 0.6s ease both; }
+.dashboard.active { display: block; }
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Header ─── */
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 32px;
+}
+.dash-logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dash-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dash-user-id {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--glass);
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--glass-border);
+}
+.btn-logout {
+  background: rgba(244,63,94,0.1);
+  border: 1px solid rgba(244,63,94,0.2);
+  color: var(--accent-rose);
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.btn-logout:hover {
+  background: rgba(244,63,94,0.2);
+}
+
+/* ─── Stats Row (3D Cards) ─── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+  perspective: 1200px;
+}
+.stat-card {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  cursor: default;
+}
+.stat-card:hover {
+  transform: translateY(-4px) rotateX(2deg);
+  border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+}
+.stat-card:nth-child(1)::after { background: linear-gradient(90deg, var(--accent-cyan), transparent); }
+.stat-card:nth-child(2)::after { background: linear-gradient(90deg, var(--accent-violet), transparent); }
+.stat-card:nth-child(3)::after { background: linear-gradient(90deg, var(--accent-emerald), transparent); }
+.stat-card:nth-child(4)::after { background: linear-gradient(90deg, var(--accent-amber), transparent); }
+.stat-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.stat-value {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.stat-card:nth-child(1) .stat-value { color: var(--accent-cyan); }
+.stat-card:nth-child(2) .stat-value { color: var(--accent-violet); }
+.stat-card:nth-child(3) .stat-value { color: var(--accent-emerald); }
+.stat-card:nth-child(4) .stat-value { color: var(--accent-amber); }
+.stat-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ─── Main Grid ─── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+/* ─── Glass Panel ─── */
+.panel {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.panel-title {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-title .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan);
+}
+
+/* ─── Activity Form ─── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.form-group { position: relative; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s;
+}
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23666' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+.form-group select option {
+  background: #1a1a2e;
+  color: var(--text-primary);
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px rgba(0,240,255,0.08);
+}
+.form-group textarea {
+  resize: none;
+  height: 60px;
+}
+.btn-add {
+  grid-column: 1 / -1;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,240,255,0.2);
+}
+.btn-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ─── Donut Chart ─── */
+.chart-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.donut-container {
+  position: relative;
+  width: 220px;
+  height: 220px;
+}
+.donut-container canvas {
+  width: 100%;
+  height: 100%;
+}
+.donut-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+}
+.donut-center .total-hrs {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.donut-center .total-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: center;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── Activity Feed ─── */
+.feed-panel { grid-column: 1 / -1; }
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.activity-list::-webkit-scrollbar { width: 4px; }
+.activity-list::-webkit-scrollbar-track { background: transparent; }
+.activity-list::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+}
+.activity-item {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 10px;
+  transition: all 0.3s;
+  animation: itemSlide 0.3s ease both;
+}
+@keyframes itemSlide {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+.activity-item:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.08);
+}
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.activity-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+.activity-category {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-secondary);
+}
+.activity-hours {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  min-width: 50px;
+  text-align: right;
+}
+.activity-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  min-width: 90px;
+  text-align: right;
+}
+.activity-del {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  display: none;
+}
+.activity-item:hover .activity-del { display: block; }
+.activity-del:hover { color: var(--accent-rose); background: rgba(244,63,94,0.1); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.3;
+}
+.empty-state p {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Loading / Status ─── */
+.status-bar {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  animation: toastIn 0.4s ease both;
+  backdrop-filter: blur(20px);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(30px); }
+}
+.toast.success {
+  background: rgba(16,185,129,0.15);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: var(--accent-emerald);
+}
+.toast.error {
+  background: rgba(244,63,94,0.15);
+  border: 1px solid rgba(244,63,94,0.3);
+  color: var(--accent-rose);
+}
+.toast.info {
+  background: rgba(0,240,255,0.1);
+  border: 1px solid rgba(0,240,255,0.2);
+  color: var(--accent-cyan);
+}
+
+/* ─── Skeleton loader ─── */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+  height: 50px;
+  margin-bottom: 6px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Setup Banner ─── */
+.setup-banner {
+  background: linear-gradient(135deg, rgba(0,240,255,0.05), rgba(139,92,246,0.05));
+  border: 1px solid rgba(0,240,255,0.15);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  display: none;
+}
+.setup-banner.active { display: block; }
+.setup-banner h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--accent-cyan);
+}
+.setup-banner p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.setup-banner code {
+  background: rgba(0,0,0,0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--accent-cyan);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .login-card { padding: 40px 28px; width: 95%; }
+  .app-container { padding: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .activity-item {
+    grid-template-columns: 8px 1fr auto;
+    gap: 10px;
+  }
+  .activity-date, .activity-category { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient-bg">
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+</div>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<div class="status-bar" id="statusBar"></div>
+
+<div class="app-container">
+
+  <!-- ═══ LOGIN ═══ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">TimeFrame</div>
+      <div class="login-sub">Time Audit System</div>
+      <div class="login-input-group">
+        <label>User ID</label>
+        <input type="text" id="userIdInput" value="user_001" placeholder="Enter your user ID" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="handleLogin()">
+        Enter Dashboard →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="dashboard" id="dashboard">
+
+    <div class="dash-header">
+      <div class="dash-logo">TimeFrame</div>
+      <div class="dash-user">
+        <div class="dash-user-id" id="dashUserId">user_001</div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Setup Banner -->
+    <div class="setup-banner active" id="setupBanner">
+      <h3>⚡ Connect Google Sheets Backend</h3>
+      <p>
+        Paste your deployed Apps Script Web App URL below to sync with Google Sheets.
+        Without it, the app runs in <code>demo mode</code> with local data.
+      </p>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycbxUdOLPLOpoQAD6It0gDKg6gix-ka41kAg8EIK3qYevtVqRI28v-CWVe4q3-ljNglfx/exec" style="flex:1;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text-primary);font-family:'Space Mono',monospace;font-size:12px;outline:none;">
+        <button onclick="connectAPI()" style="padding:12px 20px;background:var(--accent-cyan);border:none;border-radius:8px;color:#000;font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;">Connect</button>
+        <button onclick="dismissSetup()" style="padding:12px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text-secondary);font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;cursor:pointer;">Demo Mode</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Total Hours</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">All time tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Activities</div>
+        <div class="stat-value" id="statCount">0</div>
+        <div class="stat-sub">Entries logged</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Top Category</div>
+        <div class="stat-value" id="statTop" style="font-size:20px;">—</div>
+        <div class="stat-sub">Most time spent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg / Day</div>
+        <div class="stat-value" id="statAvg">0</div>
+        <div class="stat-sub">Hours tracked</div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+      <!-- Add Activity Form -->
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span> Log Activity</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Activity Name</label>
+            <input type="text" id="actName" placeholder="e.g. Deep Work">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="actCategory">
+              <option value="Work">Work</option>
+              <option value="Health">Health</option>
+              <option value="Learning">Learning</option>
+              <option value="Social">Social</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Sleep">Sleep</option>
+              <option value="Commute">Commute</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hours</label>
+            <input type="number" id="actHours" placeholder="2.5" step="0.25" min="0.25" max="24">
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="actDate">
+          </div>
+          <div class="form-group full">
+            <label>Notes (optional)</label>
+            <textarea id="actNotes" placeholder="What did you accomplish?"></textarea>
+          </div>
+          <button class="btn-add" id="addBtn" onclick="addActivity()">
+            + Log Activity
+          </button>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="panel">
+        <div class="panel-title"><span class="dot" style="background:var(--accent-violet);box-shadow:0 0 10px var(--accent-violet)"></span> Time Breakdown</div>
+        <div class="chart-area">
+          <div class="donut-container">
+            <canvas id="donutChart" width="220" height="220"></canvas>
+            <div class="donut-center">
+              <div class="total-hrs" id="chartTotal">0h</div>
+              <div class="total-label">Total</div>
+            </div>
+          </div>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Feed -->
+    <div class="panel feed-panel">
+      <div class="panel-title"><span class="dot" style="background:var(--accent-emerald);box-shadow:0 0 10px var(--accent-emerald)"></span> Activity Feed</div>
+      <div class="activity-list" id="activityList">
+        <div class="empty-state">
+          <div class="empty-icon">◎</div>
+          <p>No activities yet. Start logging your time!</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── State ───
+let API_URL = '';
+let currentUser = '';
+let activities = [];
+let isDemo = false;
+
+const CATEGORY_COLORS = {
+  'Work': '#00f0ff',
+  'Health': '#10b981',
+  'Learning': '#8b5cf6',
+  'Social': '#f59e0b',
+  'Entertainment': '#f43f5e',
+  'Sleep': '#3b82f6',
+  'Commute': '#6366f1',
+  'Other': '#71717a'
+};
+
+// ─── Demo Data ───
+const DEMO_DATA = [
+  { id: 'd1', activity: 'Deep Work — Coding', category: 'Work', hours: 4, date: '2026-04-06', notes: 'Built authentication module' },
+  { id: 'd2', activity: 'Morning Run', category: 'Health', hours: 1, date: '2026-04-06', notes: '5K around the park' },
+  { id: 'd3', activity: 'Reading — Atomic Habits', category: 'Learning', hours: 1.5, date: '2026-04-05', notes: 'Chapters 5-8' },
+  { id: 'd4', activity: 'Team Standup', category: 'Work', hours: 0.5, date: '2026-04-05', notes: 'Sprint planning' },
+  { id: 'd5', activity: 'Netflix', category: 'Entertainment', hours: 2, date: '2026-04-05', notes: '' },
+  { id: 'd6', activity: 'Gym — Weights', category: 'Health', hours: 1.5, date: '2026-04-04', notes: 'Upper body day' },
+  { id: 'd7', activity: 'Online Course', category: 'Learning', hours: 2, date: '2026-04-04', notes: 'System Design module 3' },
+  { id: 'd8', activity: 'Dinner with friends', category: 'Social', hours: 2.5, date: '2026-04-04', notes: '' },
+  { id: 'd9', activity: 'Sleep', category: 'Sleep', hours: 7.5, date: '2026-04-06', notes: '' },
+  { id: 'd10', activity: 'Commute', category: 'Commute', hours: 1, date: '2026-04-06', notes: '' },
+  { id: 'd11', activity: 'Client Presentation', category: 'Work', hours: 2, date: '2026-04-03', notes: 'Q1 review' },
+  { id: 'd12', activity: 'Meditation', category: 'Health', hours: 0.5, date: '2026-04-03', notes: 'Guided session' },
+];
+
+// ─── Init ───
+document.getElementById('actDate').value = new Date().toISOString().split('T')[0];
+
+function handleLogin() {
+  const uid = document.getElementById('userIdInput').value.trim();
+  if (!uid) return showToast('Enter a User ID', 'error');
+  currentUser = uid;
+  document.getElementById('dashUserId').textContent = uid;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').classList.add('active');
+  
+  if (API_URL) {
+    loadActivities();
+  }
+}
+
+function handleLogout() {
+  document.getElementById('dashboard').classList.remove('active');
+  document.getElementById('loginScreen').style.display = 'flex';
+  activities = [];
+  currentUser = '';
+  isDemo = false;
+}
+
+function connectAPI() {
+  const url = document.getElementById('apiUrlInput').value.trim();
+  if (!url || !url.startsWith('https://script.google.com')) {
+    return showToast('Enter a valid Apps Script URL', 'error');
+  }
+  API_URL = url;
+  isDemo = false;
+  document.getElementById('setupBanner').classList.remove('active');
+  showToast('Connected to Google Sheets!', 'success');
+  loadActivities();
+}
+
+function dismissSetup() {
+  isDemo = true;
+  activities = [...DEMO_DATA];
+  document.getElementById('setupBanner').classList.remove('active');
+  showToast('Running in Demo Mode', 'info');
+  renderAll();
+}
+
+// ─── API Calls ───
+async function loadActivities() {
+  if (isDemo) return;
+  showLoading();
+  try {
+    const res = await fetch(`${API_URL}?action=get&userId=${encodeURIComponent(currentUser)}`);
+    const data = await res.json();
+    if (data.status === 'success') {
+      activities = data.data || [];
+      showToast(`Loaded ${activities.length} activities`, 'success');
+    } else {
+      showToast(data.message || 'Failed to load', 'error');
+    }
+  } catch(e) {
+    showToast('Connection error — check your URL', 'error');
+    activities = [];
+  }
+  renderAll();
+}
+
+async function addActivity() {
+  const name = document.getElementById('actName').value.trim();
+  const category = document.getElementById('actCategory').value;
+  const hours = parseFloat(document.getElementById('actHours').value);
+  const date = document.getElementById('actDate').value;
+  const notes = document.getElementById('actNotes').value.trim();
+
+  if (!name) return showToast('Enter activity name', 'error');
+  if (!hours || hours <= 0) return showToast('Enter valid hours', 'error');
+  if (!date) return showToast('Select a date', 'error');
+
+  const entry = {
+    id: 'a' + Date.now(),
+    userId: currentUser,
+    activity: name,
+    category,
+    hours,
+    date,
+    notes
+  };
+
+  const btn = document.getElementById('addBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  if (isDemo) {
+    activities.unshift(entry);
+    renderAll();
+    resetForm();
+    btn.disabled = false;
+    btn.textContent = '+ Log Activity';
+    showToast('Activity logged (demo)', 'success');
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'add', ...entry })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      activities.unshift(entry);
+      renderAll();
+      resetForm();
+      showToast('Activity logged!', 'success');
+    } else {
+      showToast(data.message || 'Failed to save', 'error');
+    }
+  } catch(e) {
+    showToast('Save failed — check connection', 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '+ Log Activity';
+}
+
+async function deleteActivity(id) {
+  if (isDemo) {
+    activities = activities.filter(a => a.id !== id);
+    renderAll();
+    showToast('Deleted (demo)', 'info');
+    return;
+  }
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'delete', id, userId: currentUser })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      activities = activities.filter(a => a.id !== id);
+      renderAll();
+      showToast('Activity deleted', 'info');
+    }
+  } catch(e) {
+    showToast('Delete failed', 'error');
+  }
+}
+
+// ─── Rendering ───
+function renderAll() {
+  renderStats();
+  renderChart();
+  renderFeed();
+}
+
+function renderStats() {
+  const total = activities.reduce((s,a) => s + (parseFloat(a.hours)||0), 0);
+  const count = activities.length;
+  
+  const catTotals = {};
+  activities.forEach(a => {
+    catTotals[a.category] = (catTotals[a.category]||0) + (parseFloat(a.hours)||0);
+  });
+  const topCat = Object.entries(catTotals).sort((a,b) => b[1]-a[1])[0];
+  
+  const dates = [...new Set(activities.map(a => a.date))];
+  const avg = dates.length ? (total / dates.length) : 0;
+
+  animateNumber('statTotal', total, 1);
+  animateNumber('statCount', count, 0);
+  document.getElementById('statTop').textContent = topCat ? topCat[0] : '—';
+  animateNumber('statAvg', avg, 1);
+}
+
+function animateNumber(id, target, decimals) {
+  const el = document.getElementById(id);
+  const start = parseFloat(el.textContent) || 0;
+  const diff = target - start;
+  const duration = 600;
+  const startTime = performance.now();
+  
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = (start + diff * eased).toFixed(decimals);
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderChart() {
+  const canvas = document.getElementById('donutChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = 220 * dpr;
+  canvas.height = 220 * dpr;
+  ctx.scale(dpr, dpr);
+
+  const catTotals = {};
+  activities.forEach(a => {
+    catTotals[a.category] = (catTotals[a.category]||0) + (parseFloat(a.hours)||0);
+  });
+
+  const total = Object.values(catTotals).reduce((s,v) => s+v, 0);
+  document.getElementById('chartTotal').textContent = total.toFixed(1) + 'h';
+
+  const entries = Object.entries(catTotals).sort((a,b) => b[1]-a[1]);
+  const cx = 110, cy = 110, r = 85, lineWidth = 22;
+
+  ctx.clearRect(0, 0, 220, 220);
+
+  if (entries.length === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  } else {
+    let startAngle = -Math.PI / 2;
+    entries.forEach(([cat, hrs]) => {
+      const sweep = (hrs / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
+      ctx.strokeStyle = CATEGORY_COLORS[cat] || '#71717a';
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      startAngle += sweep + 0.03;
+    });
+  }
+
+  // Legend
+  const legend = document.getElementById('chartLegend');
+  legend.innerHTML = entries.map(([cat, hrs]) => `
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${CATEGORY_COLORS[cat]||'#71717a'}"></span>
+      ${cat} <span style="color:var(--text-dim)">${hrs.toFixed(1)}h (${((hrs/total)*100).toFixed(0)}%)</span>
+    </div>
+  `).join('');
+}
+
+function renderFeed() {
+  const list = document.getElementById('activityList');
+  if (activities.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">◎</div>
+        <p>No activities yet. Start logging your time!</p>
+      </div>`;
+    return;
+  }
+  
+  const sorted = [...activities].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  list.innerHTML = sorted.map((a, i) => `
+    <div class="activity-item" style="animation-delay:${i * 0.03}s">
+      <div class="activity-dot" style="background:${CATEGORY_COLORS[a.category]||'#71717a'}"></div>
+      <div class="activity-name">${escHtml(a.activity)}</div>
+      <div class="activity-category">${a.category}</div>
+      <div class="activity-hours">${parseFloat(a.hours).toFixed(1)}h</div>
+      <div class="activity-date">${formatDate(a.date)}</div>
+    </div>
+  `).join('');
+}
+
+function showLoading() {
+  const list = document.getElementById('activityList');
+  list.innerHTML = Array(5).fill('<div class="skeleton"></div>').join('');
+}
+
+function resetForm() {
+  document.getElementById('actName').value = '';
+  document.getElementById('actHours').value = '';
+  document.getElementById('actNotes').value = '';
+  document.getElementById('actDate').value = new Date().toISOString().split('T')[0];
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const date = new Date(d + 'T00:00:00');
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function showToast(msg, type = 'info') {
+  const bar = document.getElementById('statusBar');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  bar.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(30px)';
+    toast.style.transition = 'all 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ─── Keyboard shortcut ───
+document.getElementById('userIdInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+</script>
+
+</body>
+</html>
